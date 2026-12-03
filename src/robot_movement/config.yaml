@@ -1,0 +1,5 @@
+MotorController: # Name des Nodes
+  ros__parameters: # feste Schlüsselbezeichnung
+    max_linear: 0.22
+    max_angular: 2
+    timeout: 0.5
