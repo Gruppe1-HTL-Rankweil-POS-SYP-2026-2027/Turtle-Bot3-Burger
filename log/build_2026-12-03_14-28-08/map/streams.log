@@ -1,0 +1,24 @@
+[0.798s] Invoking command in '/home/ros/Turtle-Bot3-Burger/build/map': PYTHONPATH=/home/ros/Turtle-Bot3-Burger/build/map/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/ros/Turtle-Bot3-Burger/install/map/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/ros/Turtle-Bot3-Burger/build/map/build --no-deps symlink_data
+[1.001s] running develop
+[1.118s] running egg_info
+[1.118s] creating map.egg-info
+[1.129s] writing map.egg-info/PKG-INFO
+[1.130s] writing dependency_links to map.egg-info/dependency_links.txt
+[1.130s] writing entry points to map.egg-info/entry_points.txt
+[1.130s] writing requirements to map.egg-info/requires.txt
+[1.130s] writing top-level names to map.egg-info/top_level.txt
+[1.130s] writing manifest file 'map.egg-info/SOURCES.txt'
+[1.151s] reading manifest file 'map.egg-info/SOURCES.txt'
+[1.151s] writing manifest file 'map.egg-info/SOURCES.txt'
+[1.163s] running build_ext
+[1.163s] Creating /home/ros/Turtle-Bot3-Burger/install/map/lib/python3.12/site-packages/map.egg-link (link to .)
+[1.163s] Installing map_builder script to /home/ros/Turtle-Bot3-Burger/install/map/lib/map
+[1.163s] 
+[1.163s] Installed /home/ros/Turtle-Bot3-Burger/build/map
+[1.164s] running symlink_data
+[1.164s] creating /home/ros/Turtle-Bot3-Burger/install/map/share/ament_index
+[1.164s] creating /home/ros/Turtle-Bot3-Burger/install/map/share/ament_index/resource_index
+[1.164s] creating /home/ros/Turtle-Bot3-Burger/install/map/share/ament_index/resource_index/packages
+[1.164s] symbolically linking /home/ros/Turtle-Bot3-Burger/build/map/resource/map -> /home/ros/Turtle-Bot3-Burger/install/map/share/ament_index/resource_index/packages
+[1.164s] symbolically linking /home/ros/Turtle-Bot3-Burger/build/map/package.xml -> /home/ros/Turtle-Bot3-Burger/install/map/share/map
+[1.188s] Invoked command in '/home/ros/Turtle-Bot3-Burger/build/map' returned '0': PYTHONPATH=/home/ros/Turtle-Bot3-Burger/build/map/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/ros/Turtle-Bot3-Burger/install/map/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/ros/Turtle-Bot3-Burger/build/map/build --no-deps symlink_data

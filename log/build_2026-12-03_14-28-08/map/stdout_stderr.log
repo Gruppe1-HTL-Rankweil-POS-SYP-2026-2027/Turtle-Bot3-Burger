@@ -1,0 +1,22 @@
+running develop
+running egg_info
+creating map.egg-info
+writing map.egg-info/PKG-INFO
+writing dependency_links to map.egg-info/dependency_links.txt
+writing entry points to map.egg-info/entry_points.txt
+writing requirements to map.egg-info/requires.txt
+writing top-level names to map.egg-info/top_level.txt
+writing manifest file 'map.egg-info/SOURCES.txt'
+reading manifest file 'map.egg-info/SOURCES.txt'
+writing manifest file 'map.egg-info/SOURCES.txt'
+running build_ext
+Creating /home/ros/Turtle-Bot3-Burger/install/map/lib/python3.12/site-packages/map.egg-link (link to .)
+Installing map_builder script to /home/ros/Turtle-Bot3-Burger/install/map/lib/map
+
+Installed /home/ros/Turtle-Bot3-Burger/build/map
+running symlink_data
+creating /home/ros/Turtle-Bot3-Burger/install/map/share/ament_index
+creating /home/ros/Turtle-Bot3-Burger/install/map/share/ament_index/resource_index
+creating /home/ros/Turtle-Bot3-Burger/install/map/share/ament_index/resource_index/packages
+symbolically linking /home/ros/Turtle-Bot3-Burger/build/map/resource/map -> /home/ros/Turtle-Bot3-Burger/install/map/share/ament_index/resource_index/packages
+symbolically linking /home/ros/Turtle-Bot3-Burger/build/map/package.xml -> /home/ros/Turtle-Bot3-Burger/install/map/share/map

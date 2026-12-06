@@ -1,0 +1,183 @@
+[0.099s] DEBUG:colcon:Command line arguments: ['/usr/bin/colcon', 'build', '--packages-select', 'map', '--symlink-install']
+[0.099s] DEBUG:colcon:Parsed command line arguments: Namespace(log_base=None, log_level=None, verb_name='build', build_base='build', install_base='install', merge_install=False, symlink_install=True, test_result_base=None, continue_on_error=False, executor='parallel', parallel_workers=12, event_handlers=None, ignore_user_meta=False, metas=['./colcon.meta'], base_paths=['.'], packages_ignore=None, packages_ignore_regex=None, paths=None, packages_up_to=None, packages_up_to_regex=None, packages_above=None, packages_above_and_dependencies=None, packages_above_depth=None, packages_select_by_dep=None, packages_skip_by_dep=None, packages_skip_up_to=None, packages_select_build_failed=False, packages_skip_build_finished=False, packages_select_test_failures=False, packages_skip_test_passed=False, packages_select=['map'], packages_skip=None, packages_select_regex=None, packages_skip_regex=None, packages_start=None, packages_end=None, cmake_args=None, cmake_target=None, cmake_target_skip_unavailable=False, cmake_clean_cache=False, cmake_clean_first=False, cmake_force_configure=False, ament_cmake_args=None, catkin_cmake_args=None, catkin_skip_building_tests=False, mixin_files=None, mixin=None, verb_parser=<colcon_mixin.mixin.mixin_argument.MixinArgumentDecorator object at 0x7f9f46e89c40>, verb_extension=<colcon_core.verb.build.BuildVerb object at 0x7f9f466c4b90>, main=<bound method BuildVerb.main of <colcon_core.verb.build.BuildVerb object at 0x7f9f466c4b90>>, mixin_verb=('build',))
+[0.136s] Level 1:colcon.colcon_core.package_discovery:discover_packages(colcon_meta) check parameters
+[0.136s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) check parameters
+[0.136s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) check parameters
+[0.136s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) check parameters
+[0.136s] Level 1:colcon.colcon_core.package_discovery:discover_packages(colcon_meta) discover
+[0.137s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) discover
+[0.137s] INFO:colcon.colcon_core.package_discovery:Crawling recursively for packages in '/home/ros/Turtle-Bot3-Burger'
+[0.137s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['ignore', 'ignore_ament_install']
+[0.137s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ignore'
+[0.137s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ignore_ament_install'
+[0.137s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['colcon_pkg']
+[0.137s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'colcon_pkg'
+[0.137s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['colcon_meta']
+[0.137s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'colcon_meta'
+[0.137s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['ros']
+[0.137s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ros'
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['cmake', 'python']
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'cmake'
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'python'
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['python_setup_py']
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'python_setup_py'
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(build) by extensions ['ignore', 'ignore_ament_install']
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(build) by extension 'ignore'
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(build) ignored
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(install) by extensions ['ignore', 'ignore_ament_install']
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(install) by extension 'ignore'
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(install) ignored
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(log) by extensions ['ignore', 'ignore_ament_install']
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(log) by extension 'ignore'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(log) ignored
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup) by extensions ['ignore', 'ignore_ament_install']
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup) by extension 'ignore'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup) by extension 'ignore_ament_install'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup) by extensions ['colcon_pkg']
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup) by extension 'colcon_pkg'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup) by extensions ['colcon_meta']
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup) by extension 'colcon_meta'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup) by extensions ['ros']
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup) by extension 'ros'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup) by extensions ['cmake', 'python']
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup) by extension 'cmake'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup) by extension 'python'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup) by extensions ['python_setup_py']
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup) by extension 'python_setup_py'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup/services) by extensions ['ignore', 'ignore_ament_install']
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup/services) by extension 'ignore'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup/services) by extension 'ignore_ament_install'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup/services) by extensions ['colcon_pkg']
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup/services) by extension 'colcon_pkg'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup/services) by extensions ['colcon_meta']
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup/services) by extension 'colcon_meta'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup/services) by extensions ['ros']
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup/services) by extension 'ros'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup/services) by extensions ['cmake', 'python']
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup/services) by extension 'cmake'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup/services) by extension 'python'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup/services) by extensions ['python_setup_py']
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup/services) by extension 'python_setup_py'
+[0.162s] Level 1:colcon.colcon_core.package_identification:_identify(setup/tools) by extensions ['ignore', 'ignore_ament_install']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(setup/tools) by extension 'ignore'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(setup/tools) by extension 'ignore_ament_install'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(setup/tools) by extensions ['colcon_pkg']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(setup/tools) by extension 'colcon_pkg'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(setup/tools) by extensions ['colcon_meta']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(setup/tools) by extension 'colcon_meta'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(setup/tools) by extensions ['ros']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(setup/tools) by extension 'ros'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(setup/tools) by extensions ['cmake', 'python']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(setup/tools) by extension 'cmake'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(setup/tools) by extension 'python'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(setup/tools) by extensions ['python_setup_py']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(setup/tools) by extension 'python_setup_py'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['ignore', 'ignore_ament_install']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ignore'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ignore_ament_install'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['colcon_pkg']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'colcon_pkg'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['colcon_meta']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'colcon_meta'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['ros']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ros'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['cmake', 'python']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'cmake'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'python'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['python_setup_py']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'python_setup_py'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(src/map) by extensions ['ignore', 'ignore_ament_install']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(src/map) by extension 'ignore'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(src/map) by extension 'ignore_ament_install'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(src/map) by extensions ['colcon_pkg']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(src/map) by extension 'colcon_pkg'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(src/map) by extensions ['colcon_meta']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(src/map) by extension 'colcon_meta'
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(src/map) by extensions ['ros']
+[0.163s] Level 1:colcon.colcon_core.package_identification:_identify(src/map) by extension 'ros'
+[0.165s] DEBUG:colcon.colcon_core.package_identification:Package 'src/map' with type 'ros.ament_python' and name 'map'
+[0.166s] Level 1:colcon.colcon_core.package_identification:_identify(src/robot_movement) by extensions ['ignore', 'ignore_ament_install']
+[0.166s] Level 1:colcon.colcon_core.package_identification:_identify(src/robot_movement) by extension 'ignore'
+[0.166s] Level 1:colcon.colcon_core.package_identification:_identify(src/robot_movement) by extension 'ignore_ament_install'
+[0.166s] Level 1:colcon.colcon_core.package_identification:_identify(src/robot_movement) by extensions ['colcon_pkg']
+[0.166s] Level 1:colcon.colcon_core.package_identification:_identify(src/robot_movement) by extension 'colcon_pkg'
+[0.166s] Level 1:colcon.colcon_core.package_identification:_identify(src/robot_movement) by extensions ['colcon_meta']
+[0.166s] Level 1:colcon.colcon_core.package_identification:_identify(src/robot_movement) by extension 'colcon_meta'
+[0.166s] Level 1:colcon.colcon_core.package_identification:_identify(src/robot_movement) by extensions ['ros']
+[0.166s] Level 1:colcon.colcon_core.package_identification:_identify(src/robot_movement) by extension 'ros'
+[0.166s] DEBUG:colcon.colcon_core.package_identification:Package 'src/robot_movement' with type 'ros.ament_python' and name 'robot_movement'
+[0.166s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) using defaults
+[0.166s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) discover
+[0.166s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) using defaults
+[0.166s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) discover
+[0.166s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) using defaults
+[0.184s] INFO:colcon.colcon_core.package_selection:Skipping not selected package 'robot_movement' in 'src/robot_movement'
+[0.184s] Level 5:colcon.colcon_core.verb:set package 'map' build argument 'cmake_args' from command line to 'None'
+[0.184s] Level 5:colcon.colcon_core.verb:set package 'map' build argument 'cmake_target' from command line to 'None'
+[0.184s] Level 5:colcon.colcon_core.verb:set package 'map' build argument 'cmake_target_skip_unavailable' from command line to 'False'
+[0.184s] Level 5:colcon.colcon_core.verb:set package 'map' build argument 'cmake_clean_cache' from command line to 'False'
+[0.184s] Level 5:colcon.colcon_core.verb:set package 'map' build argument 'cmake_clean_first' from command line to 'False'
+[0.184s] Level 5:colcon.colcon_core.verb:set package 'map' build argument 'cmake_force_configure' from command line to 'False'
+[0.184s] Level 5:colcon.colcon_core.verb:set package 'map' build argument 'ament_cmake_args' from command line to 'None'
+[0.184s] Level 5:colcon.colcon_core.verb:set package 'map' build argument 'catkin_cmake_args' from command line to 'None'
+[0.184s] Level 5:colcon.colcon_core.verb:set package 'map' build argument 'catkin_skip_building_tests' from command line to 'False'
+[0.184s] DEBUG:colcon.colcon_core.verb:Building package 'map' with the following arguments: {'ament_cmake_args': None, 'build_base': '/home/ros/Turtle-Bot3-Burger/build/map', 'catkin_cmake_args': None, 'catkin_skip_building_tests': False, 'cmake_args': None, 'cmake_clean_cache': False, 'cmake_clean_first': False, 'cmake_force_configure': False, 'cmake_target': None, 'cmake_target_skip_unavailable': False, 'install_base': '/home/ros/Turtle-Bot3-Burger/install/map', 'merge_install': False, 'path': '/home/ros/Turtle-Bot3-Burger/src/map', 'symlink_install': True, 'test_result_base': None}
+[0.184s] INFO:colcon.colcon_core.executor:Executing jobs using 'parallel' executor
+[0.185s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:run_until_complete
+[0.186s] INFO:colcon.colcon_ros.task.ament_python.build:Building ROS package in '/home/ros/Turtle-Bot3-Burger/src/map' with build type 'ament_python'
+[0.186s] Level 1:colcon.colcon_core.shell:create_environment_hook('map', 'ament_prefix_path')
+[0.188s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_core.shell.bat': Not used on non-Windows systems
+[0.188s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/ros/Turtle-Bot3-Burger/install/map/share/map/hook/ament_prefix_path.ps1'
+[0.189s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/ros/Turtle-Bot3-Burger/install/map/share/map/hook/ament_prefix_path.dsv'
+[0.189s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/ros/Turtle-Bot3-Burger/install/map/share/map/hook/ament_prefix_path.sh'
+[0.190s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.190s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[0.384s] INFO:colcon.colcon_core.task.python.build:Building Python package in '/home/ros/Turtle-Bot3-Burger/src/map'
+[0.384s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.384s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[0.770s] DEBUG:colcon.colcon_core.task.python.build:Available setuptools commands: build, install_headers, alias, build_clib, saveopts, bdist_wheel, build_py, register, build_scripts, bdist_rpm, install_egg_info, editable_wheel, setopt, upload, dist_info, bdist_egg, install_lib, clean, install_scripts, develop, install, install_data, build_ext, upload_docs, easy_install, egg_info, rotate, bdist, check, test, bdist_dumb, sdist, symlink_data
+[0.982s] DEBUG:colcon.colcon_core.task.python.build:Available setuptools 'develop' options: --help, --always-unzip, --optimize, --verbose, --uninstall, --find-links, --local-snapshots-ok, --install-dir, --index-url, --force-installation-into-system-dir, --no-find-links, --upgrade, --script-dir, --version, --multi-version, --user, --exclude-scripts, --build-directory, --no-user-cfg, --prefix, --editable, --no-deps, --quiet, --record, --always-copy, --dry-run, --allow-hosts, --install-layout, --egg-path, --site-dirs, --zip-ok
+[0.983s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/ros/Turtle-Bot3-Burger/build/map': PYTHONPATH=/home/ros/Turtle-Bot3-Burger/build/map/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/ros/Turtle-Bot3-Burger/install/map/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/ros/Turtle-Bot3-Burger/build/map/build --no-deps symlink_data
+[1.373s] Level 1:colcon.colcon_core.shell:create_environment_hook('map', 'pythonpath_develop')
+[1.373s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/ros/Turtle-Bot3-Burger/build/map/share/map/hook/pythonpath_develop.ps1'
+[1.374s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/ros/Turtle-Bot3-Burger/build/map' returned '0': PYTHONPATH=/home/ros/Turtle-Bot3-Burger/build/map/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/ros/Turtle-Bot3-Burger/install/map/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/ros/Turtle-Bot3-Burger/build/map/build --no-deps symlink_data
+[1.374s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/ros/Turtle-Bot3-Burger/build/map/share/map/hook/pythonpath_develop.dsv'
+[1.374s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/ros/Turtle-Bot3-Burger/build/map/share/map/hook/pythonpath_develop.sh'
+[1.376s] Level 1:colcon.colcon_core.environment:checking '/home/ros/Turtle-Bot3-Burger/install/map' for CMake module files
+[1.377s] Level 1:colcon.colcon_core.environment:checking '/home/ros/Turtle-Bot3-Burger/install/map' for CMake config files
+[1.377s] Level 1:colcon.colcon_core.environment:checking '/home/ros/Turtle-Bot3-Burger/install/map/lib'
+[1.377s] Level 1:colcon.colcon_core.environment:checking '/home/ros/Turtle-Bot3-Burger/install/map/bin'
+[1.377s] Level 1:colcon.colcon_core.environment:checking '/home/ros/Turtle-Bot3-Burger/install/map/lib/pkgconfig/map.pc'
+[1.377s] Level 1:colcon.colcon_core.environment:checking '/home/ros/Turtle-Bot3-Burger/install/map/lib/python3.12/site-packages'
+[1.377s] Level 1:colcon.colcon_core.shell:create_environment_hook('map', 'pythonpath')
+[1.377s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/ros/Turtle-Bot3-Burger/install/map/share/map/hook/pythonpath.ps1'
+[1.378s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/ros/Turtle-Bot3-Burger/install/map/share/map/hook/pythonpath.dsv'
+[1.378s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/ros/Turtle-Bot3-Burger/install/map/share/map/hook/pythonpath.sh'
+[1.378s] Level 1:colcon.colcon_core.environment:checking '/home/ros/Turtle-Bot3-Burger/install/map/bin'
+[1.378s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(map)
+[1.378s] INFO:colcon.colcon_core.shell:Creating package script '/home/ros/Turtle-Bot3-Burger/install/map/share/map/package.ps1'
+[1.379s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/ros/Turtle-Bot3-Burger/install/map/share/map/package.dsv'
+[1.379s] INFO:colcon.colcon_core.shell:Creating package script '/home/ros/Turtle-Bot3-Burger/install/map/share/map/package.sh'
+[1.380s] INFO:colcon.colcon_core.shell:Creating package script '/home/ros/Turtle-Bot3-Burger/install/map/share/map/package.bash'
+[1.380s] INFO:colcon.colcon_core.shell:Creating package script '/home/ros/Turtle-Bot3-Burger/install/map/share/map/package.zsh'
+[1.380s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/ros/Turtle-Bot3-Burger/install/map/share/colcon-core/packages/map)
+[1.380s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:closing loop
+[1.381s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:loop closed
+[1.381s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:run_until_complete finished with '0'
+[1.381s] DEBUG:colcon.colcon_core.event_reactor:joining thread
+[1.386s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.notify_send': Could not find 'notify-send'
+[1.386s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.terminal_notifier': Not used on non-Darwin systems
+[1.386s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.win32': Not used on non-Windows systems
+[1.386s] INFO:colcon.colcon_notification.desktop_notification:Sending desktop notification using 'notify2'
+[1.388s] DEBUG:colcon.colcon_notification.desktop_notification.notify2:Failed to initialize notify2: org.freedesktop.DBus.Error.Spawn.ExecFailed: /usr/bin/dbus-launch terminated abnormally without any error message
+[1.388s] DEBUG:colcon.colcon_core.event_reactor:joined thread
+[1.389s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/ros/Turtle-Bot3-Burger/install/local_setup.ps1'
+[1.390s] INFO:colcon.colcon_core.shell:Creating prefix util module '/home/ros/Turtle-Bot3-Burger/install/_local_setup_util_ps1.py'
+[1.390s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/ros/Turtle-Bot3-Burger/install/setup.ps1'
+[1.391s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/ros/Turtle-Bot3-Burger/install/local_setup.sh'
+[1.391s] INFO:colcon.colcon_core.shell:Creating prefix util module '/home/ros/Turtle-Bot3-Burger/install/_local_setup_util_sh.py'
+[1.392s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/ros/Turtle-Bot3-Burger/install/setup.sh'
+[1.393s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/ros/Turtle-Bot3-Burger/install/local_setup.bash'
+[1.393s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/ros/Turtle-Bot3-Burger/install/setup.bash'
+[1.394s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/ros/Turtle-Bot3-Burger/install/local_setup.zsh'
+[1.394s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/ros/Turtle-Bot3-Burger/install/setup.zsh'
