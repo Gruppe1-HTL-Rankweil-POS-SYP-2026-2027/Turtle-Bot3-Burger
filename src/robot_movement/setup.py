@@ -24,7 +24,8 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'keyboard_teleop = robot_movement.keyboard_teleop:main'
+            'keyboard_teleop = robot_movement.keyboard_teleop:main',
+            'motor_controller = robot_movement.motor_controller:main'
         ],
     },
 )

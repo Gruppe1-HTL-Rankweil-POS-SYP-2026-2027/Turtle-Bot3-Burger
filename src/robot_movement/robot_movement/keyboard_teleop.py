@@ -15,6 +15,30 @@ class KeyboardTeleop(Node):
 		self.winkelgeschwindigkeit = 0.0
 		self.sollgeschwindigkeit_steps = 0.22/10
 
+		msg = """
+		Control Your TurtleBot3!
+		---------------------------
+		Moving around (Arrow keys):
+		         UP
+		   LEFT      RIGHT
+		        DOWN
+
+		w/s : increase/decrease target linear velocity
+
+		space key : force stop (angular and linear)
+
+		e: force stop (angular)
+
+		CTRL-C/q to quit
+		"""
+		print(msg)
+
+	def print_speeds(self):
+		print('currently:\tlinear velocity {0}\tlinear target velocity {1}\t angular velocity {2} '.format(
+			self.fahrgeschwindigkeit,
+			self.sollgeschwindigkeit,
+			self.winkelgeschwindigkeit))
+
 	def timer_callback(self):
 		self.get_keyboard_inputs()
 		msg = Twist()
@@ -23,55 +47,58 @@ class KeyboardTeleop(Node):
 		self.publisher_.publish(msg)
 
 	def get_keyboard_inputs(self):
-			tty.setcbreak(self.fd) # Zeichen sofort lesen, ohne Enter und ohne Echo
-			if select.select([self.fd], [], [], 0.1)[0]: # wartet max. 0,1 s
-					data = os.read(self.fd, 32).decode(errors='ignore')
-					print(data)
-			# vor zurueck
-			if data == '\x1b[A':
-				# Pfeiltaste Hoch
-				self.fahrgeschwindigkeit = self.sollgeschwindigkeit
+		tty.setcbreak(self.fd) # Zeichen sofort lesen, ohne Enter und ohne Echo
+		data = ''
+		if select.select([self.fd], [], [], 0.1)[0]:
+			data = os.read(self.fd, 32).decode(errors='ignore')
+		# vor zurueck
+		if data == '\x1b[A':
+			# Pfeiltaste Hoch
+			if self.fahrgeschwindigkeit < 0 and self.winkelgeschwindigkeit != 0:
+				self.winkelgeschwindigkeit = -self.winkelgeschwindigkeit
+			self.fahrgeschwindigkeit = self.sollgeschwindigkeit
 
-				if self.winkelgeschwindigkeit != 0:
-					self.winkelgeschwindigkeit = abs(self.winkelgeschwindigkeit)
-			elif data == '\x1b[B':
-				# Pfeiltaste Runter
-				self.fahrgeschwindigkeit = -self.sollgeschwindigkeit
-				if self.winkelgeschwindigkeit != 0:
-					self.winkelgeschwindigkeit = -self.winkelgeschwindigkeit
+		elif data == '\x1b[B':
+			# Pfeiltaste Runter
+			if self.fahrgeschwindigkeit >= 0 and self.winkelgeschwindigkeit != 0:
+				self.winkelgeschwindigkeit = -self.winkelgeschwindigkeit
+			self.fahrgeschwindigkeit = -self.sollgeschwindigkeit
 
-			if data == '\x1b[C':
-				# Pfeiltaste Rechts
-				if self.fahrgeschwindigkeit < 0:
-					self.winkelgeschwindigkeit = 1.0
-				else:
-					self.winkelgeschwindigkeit = -1.0
-			elif data == '\x1b[D':
-				# Pfeiltaste Links
-				if self.fahrgeschwindigkeit < 0:
-					self.winkelgeschwindigkeit = -1.0
-				else:
-					self.winkelgeschwindigkeit = 1.0
+		if data == '\x1b[C':
+			# Pfeiltaste Rechts
+			if self.fahrgeschwindigkeit < 0:
+				self.winkelgeschwindigkeit = 1.0
+			else:
+				self.winkelgeschwindigkeit = -1.0
+		elif data == '\x1b[D':
+			# Pfeiltaste Links
+			if self.fahrgeschwindigkeit < 0:
+				self.winkelgeschwindigkeit = -1.0
+			else:
+				self.winkelgeschwindigkeit = 1.0
 
-			if data == 'w':
-				if self.sollgeschwindigkeit < 0.22:
-					self.sollgeschwindigkeit += self.sollgeschwindigkeit_steps
-					if self.fahrgeschwindigkeit > 0:
-						self.fahrgeschwindigkeit = self.sollgeschwindigkeit
-					elif self.fahrgeschwindigkeit  < 0:
-						self.fahrgeschwindigkeit = -self.sollgeschwindigkeit
-			elif data == 's':
-				if self.sollgeschwindigkeit > 0:
-					self.sollgeschwindigkeit -= self.sollgeschwindigkeit_steps
-					if self.fahrgeschwindigkeit > 0:
-						self.fahrgeschwindigkeit = self.sollgeschwindigkeit
-					elif self.fahrgeschwindigkeit < 0:
-						self.fahrgeschwindigkeit = -self.sollgeschwindigkeit
-			if data == 'q':
-				raise KeyboardInterrupt("q pressed")
-			if data == ' ':
-				self.fahrgeschwindigkeit = 0.0
-				self.winkelgeschwindigkeit = 0.0
+		if data == 'w':
+			if self.sollgeschwindigkeit < 0.22:
+				self.sollgeschwindigkeit = round(self.sollgeschwindigkeit + self.sollgeschwindigkeit_steps, 3)
+				if self.fahrgeschwindigkeit > 0:
+					self.fahrgeschwindigkeit = self.sollgeschwindigkeit
+				elif self.fahrgeschwindigkeit  < 0:
+					self.fahrgeschwindigkeit = -self.sollgeschwindigkeit
+		elif data == 's':
+			if self.sollgeschwindigkeit > 0:
+				self.sollgeschwindigkeit = round(self.sollgeschwindigkeit - self.sollgeschwindigkeit_steps, 3)
+				if self.fahrgeschwindigkeit > 0:
+					self.fahrgeschwindigkeit = self.sollgeschwindigkeit
+				elif self.fahrgeschwindigkeit < 0:
+					self.fahrgeschwindigkeit = -self.sollgeschwindigkeit
+		if data == 'q':
+			raise KeyboardInterrupt("q pressed")
+		if data == ' ':
+			self.fahrgeschwindigkeit = 0.0
+			self.winkelgeschwindigkeit = 0.0
+		if data == 'e':
+			self.winkelgeschwindigkeit = 0.0
+		self.print_speeds()
 
 def main(args=None):
 	rclpy.init(args=args)
@@ -79,10 +106,19 @@ def main(args=None):
 	old = termios.tcgetattr(node.fd)
 	try:
 		rclpy.spin(node)
+	except:
+		pass
 	finally:
+		termios.tcsetattr(node.fd, termios.TCSADRAIN, old)  # immer wiederherstellen!
+		# Beim Beenden stoppen
+		if rclpy.ok():
+			msg = Twist()
+			msg.linear.x = 0.0
+			msg.angular.z = 0.0
+			node.publisher_.publish(msg)
 		node.destroy_node()
-		rclpy.shutdown()
-		termios.tcsetattr(node.fd, termios.TCSADRAIN, old) # immer wiederherstellen!
+		rclpy.try_shutdown()
+
 
 if __name__ == '__main__':
 	main()
