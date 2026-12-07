@@ -1,15 +1,27 @@
 import rclpy
+import numpy as np
+import datetime
+import tty
+import os
+import select
+import sys
+from typing import Any
+from rclpy.qos import DurabilityPolicy, qos_profile_sensor_data, QoSProfile, ReliabilityPolicy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from nav_msgs.msg import OccupancyGrid, Odometry
 from sensor_msgs.msg import LaserScan
+from std_srvs.srv import Trigger
 from transforms3d.euler import quat2euler
+from PIL import Image
 
 
 class MapBuilder(Node):
     def __init__(self):
         super().__init__('map_builder')
+        # von tobis keyboard input stebitzt
+        self.fd = sys.stdin.fileno()
 
         # .1 = 10Hz wie oft pro Sekunde
         self.declare_parameter('sende_intervall', .1)
@@ -22,23 +34,26 @@ class MapBuilder(Node):
         self.declare_parameter('max_range', 3.5)
         # lidar 3,2 cm hinter der Mitte
         self.declare_parameter('lidar_x', -0.032)
+        # map path code will add "_<date>.png"
+        self.declare_parameter('map_path', "assets/maps/map")
 
-        def param(name):
+        def param(name) -> Any:
             return self.get_parameter(name).value
 
-        self.res = param('resolution')
-        self.width = param('width')
-        self.height = param('height')
-        self.origin_x = param('origin_x')
-        self.origin_y = param('origin_y')
-        self.max_range = param('max_range')
-        self.lidar_x = param('lidar_x')
-        self.rate = param('sende_intervall')
+        self.res = param("resolution")
+        self.width = param("width")
+        self.height = param("height")
+        self.origin_x = param("origin_x")
+        self.origin_y = param("origin_y")
+        self.max_range = param("max_range")
+        self.lidar_x = param("lidar_x")
+        self.rate = param("sende_intervall")
+        self.map_path = param("map_path")
 
-        # so map array eine mit wert wie wharscheinlich was dort isch
-        # andere ob roboter des feld schonmal angeschaut hat
-        self.map = np.zeros((self.height, self.width), dtype=np.float32)
-        self.seen = np.zeros((self.height, self.width), dtype=bool)
+        # so map array -1 unbekannt 0 frei 1-100 wie viel belegt
+        # am einfachsten jeder frame wo was oben ist +1 cap bei 100
+        # wenn nix oben = 0
+        self.map = np.zeros((self.height, self.width), dtype=np.int8)-1
         # position von roboter
         self.pose = None
 
@@ -69,7 +84,7 @@ class MapBuilder(Node):
         self.publisher_ = self.create_publisher(
             OccupancyGrid, '/map_baseline', map_qos)
 
-        self.create_timer(1.0 * rate, self.timer_callback)
+        self.create_timer(1.0 * self.rate, self.timer_callback)
 
     def odom_callback(self, msg):
         p = msg.pose.pose.position
@@ -81,6 +96,13 @@ class MapBuilder(Node):
         if self.pose is None:
             return
 
+        # WICHTIG
+        # NAMING von VARIABLEN
+        # r = roboter
+        # h = hinderniss
+        # l = lokales koordinatensystem; ohne l => global
+        # x,y ob x oder y koordinate
+        # k = kaestchen
         rx, ry, yaw = self.pose
 
         # oha numpy bechti isch safe stolz uf mi jz
@@ -96,19 +118,19 @@ class MapBuilder(Node):
         # boolean maske oder wie ma des nent
         # isfinite ob net infinite und net NULL
         # und halt ob in range
-        valid = np.isfinite(ranges) & (ranges >= msg.range_min) & (
+        mask = np.isfinite(ranges) & (ranges >= msg.range_min) & (
             ranges <= max_r)
 
         # i bin bechtold so dankbar ohne ihn hät i mi bei dem task erschießen können
-        r, a = ranges[valid], angles[valid]
+        r, a = ranges[mask], angles[mask]
 
         # des voll ez eig aber checkt ma mit text net
         # also schaut skitze "doc/map/map_builder/images/lidar_to_xy.png"
         # und i hob di skitze safe net macha müssa weil i nüm gwusst hob
         # was sin cos und tang isch jo safe net nur für wen o immer des
         # do liest ;D aka ich in 15min oder vladi. tobi und alexei checken sowieso
-        lx = self.lidar_x + r * np.cos(a)
-        ly = r * np.sin(a)
+        hlx = self.lidar_x + r * np.cos(a)
+        hly = r * np.sin(a)
 
         # jz nurnoch us x und y abständen relativ zu roboter absolute positionen in karte macha
         # haha bin so motiviert
@@ -124,26 +146,152 @@ class MapBuilder(Node):
         cos_yaw = np.cos(yaw)
         sin_yaw = np.sin(yaw)
 
-        x = lx * cos_yaw - ly * sin_yaw
-        y = lx * sin_yaw + ly * cos_yaw
+        hx = hlx * cos_yaw - hly * sin_yaw
+        hy = hlx * sin_yaw + hly * cos_yaw
         # achso hob i irg an plan wie des funktioniert
         # NEIN
         # aber es steht in dem fetten uni mathe buch drin
         # also muss richtig sein
 
         # jz entspannt parallel zum globalen koordinatensystem verschieben
-        x += rx
-        y += ry
+        hx += rx
+        hy += ry
 
         # was wolt i eig machen aber mit dera funktion?
         # in die map schreiben entlich
         # karte hat fixe kaestchengröße hmmm mach i morgen kb jz
 
+        # meine kommentare inzwischen einf tagebuch geworden haha
+
+        # mir haben unsere map wo mirt unsere meswerte jz einzeichnen wollen
+        # dia hot a resolution vu zB 5cm den  machen wir /5cm um bei unserer map
+        # für 1m 20 kästchen zum krega
+        # astype int damit ma x und y als kästchen index galei verwend können
+        # es gibt nur ganze koa halba kästchen
+        hxk = (hx/self.res).astype(int)
+        hyk = (hy/self.res).astype(int)
+
+        # mit jeder detection bei zelle eins nach oben ght net am anfang = -1
+        # mit +1 = 0 und 0 bedutet frei
+        # also a maske wo nur alle über -1 nimmt
+        # fancy indexing vu bechtolds unterricht :O
+        # überal wo was gesehen wird +1
+        mask = self.map[hxk, hyk] > -1
+        self.map[hxk[mask], hyk[mask]] += 1
+        # nommol a mask um -1 uf 1 zu setzen um 0 zu skippen
+        mask = self.map[hxk, hyk] == -1
+        self.map[hxk[mask], hyk[mask]] = 1
+
+        # clipen auf bereich -1 .. 100 damit net über 100 gezaehlt wird
+        self.map = np.clip(self.map, -1, 100)
+
+        # jz muss ma noch alle felder uf 0 setzten die frei sind
+        # also erstamol roboterposition nehmen als kästchen position
+        rxk = int(rx/self.res)
+        ryk = int(ry/self.res)
+
+        # alle kästchen die uf na linie von roboter pose kästchen bis zu hindernis sind
+        # uf null setzta
+        # gerade isch kx+d = dx/dy*x+d
+        # d = 0 und mir verschieben alles am schluss um rxk und ryk
+        dxk = hxk - rx
+        dyk = hyk - ry
+
+        # i hob jz a liste mit allen linearen funktionen
+        # jz muss ma lineare funktion ablofa und alle bis x pos von hinderniss
+        # auf 0 setzten aber uf na neuen karte weil muss noch zur roboter pos verschoben werden
+        # also isch ziel x: hindernisX-RoboterX kästchen position
+        zx = hxk - rxk
+
+        # also kp wie ma des jz ohne a loop macht T_T
+        # x_X
+        # naja nicht verzagen tobi fragen?
+        # also würd eig claude froga aber tobi schlagt mi denn... :(
+        # jz essen gehen und problem von zukunfts ich
+
+        # wie viel schritte jede linie brucht
+        # ma kann sich des vorstella wen linie senkrecht 10 kästchen
+        # muss ma mit 10 schritten die lineare funktion abfragen
+        # aber wenn wagrecht 20 und ma macht nur 10 fehlen einem jedes 2te
+        # drum jenachdem welches höher isch
+        # hier a zeichnung: "doc/map/map_builder/images/anzahl_kaestchen.png"
+        anzahlk = np.maximum(np.abs(dxk), np.abs(dyk))
+
+        # und jo mi problem isch bliba kar koan plan wie i des ohne loop mach
+        # aka i mach einf a loop rip an jeden schlechten laptop (vladi's laptop)
+        # "doc/map/map_builder/images/YXindex_von_anzahl.png"
+        kintervall = hxk/anzahlk
+        for anzahl in anzahlk:
+            xi = np.arange(anzahl)
+            yi = np.zeros(xi.shape)
+            for knummer in range(anzahl):
+                yi[knummer] = (dxk/dyk)*(kintervall[anzahl]*knummer)
+
+            # jz vom ursprung zurück zum roboter schieben
+            xi += rxk
+            yi += ryk
+
+            # jz die kästchen auf 0 setzen
+            # und beten das das hindernis nicht auch auf 0 gesetzt wird
+            self.map[xi, yi] = 0
+
+        # lastenheft verlangt das roboter kästchen belegt ist
+        self.map[rxk, ryk] = 100
+
+        # WENN der thread irgenwas staut optimieren ALLES
+        # ABER fassen diesen CODE NICHT AN
+        # NIEMALS ANFASSEN
+        # ICH HAB KB DIESEN CODE ZU FIXEN
+        # ALSO LÄSST IHN IN RUHE
+
+    # Lastenheft verlangt karte als Bild speichern mit knopfdruck
+    def save_png_map(self):
+        # s/w karte isch hässlich
+        # drum farben
+        map_drawing = np.zeros(
+            (self.map.shape[0], self.map.shape[1], 3), dtype=np.uint8)
+        UNERKUNDET = np.array([100, 100, 255], dtype=np.uint8)  # hellblau
+        NICHTS = np.array([255, 255, 255], dtype=np.uint8)  # weiß
+        ROBOTER = np.array([255, 0, 0], dtype=np.uint8)  # rot
+        # wände von 1-100 auf schwartz - grau (0 - 100) mappen
+
+        # boolean masking um einzufärben
+        mask = self.map == -1
+        map_drawing[mask] = UNERKUNDET
+        mask = self.map == 0
+        map_drawing[mask] = NICHTS
+        mask = self.map > 0
+        # eine map um wand skalierung anzupassen
+        # float 32 erlaubt das skalieren anderst geht nd weil keine kommazahlen
+        wand_map = self.map.copy().astype(np.float64)
+        # von 1-100 auf 0- 100 scalieren
+        wand_map = (wand_map - 1) / 99 * 100
+        wand_map.astype(np.uint8)
+        map_drawing[mask] = np.array(
+            [wand_map[mask], wand_map[mask], wand_map[mask]], dtype=np.uint8)
+
+        img = Image.fromarray(map_drawing)
+        img.save(f"{self.map_path}_{datetime.datetime.now()}.png")
+
     def timer_callback(self):
+        # keyboard input zum map speichern
+        # kp wie des geht hob vu tobis code geklaut
+        self.get_keyboard_inputs()
+
         msg = String()
         msg.data = f'work in progress'
         self.publisher_.publish(msg)
         self.get_logger().info(f'Publishing: "{msg.data}"')
+
+    def get_keyboard_inputs(self):
+        # Zeichen sofort lesen, ohne Enter und ohne Echo
+        tty.setcbreak(self.fd)
+        if select.select([self.fd], [], [], 0.1)[0]:  # wartet max. 0,1 s
+            data = os.read(self.fd, 32).decode(errors='ignore')
+            print(data)
+
+            if data == "b":
+                self.save_png_map()
 
 
 def main(args=None):
