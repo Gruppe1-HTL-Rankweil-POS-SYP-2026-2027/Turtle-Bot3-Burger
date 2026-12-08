@@ -9,7 +9,6 @@ class KeyboardTeleop(Node):
 		self.publisher_ = self.create_publisher(Twist, '/cmd_vel_key', 10)
 		self.timer = self.create_timer(0.1, self.timer_callback)
 		self.fd = sys.stdin.fileno()
-
 		self.sollgeschwindigkeit = 0.0
 		self.fahrgeschwindigkeit = 0.0
 		self.winkelgeschwindigkeit = 0.0
@@ -34,10 +33,10 @@ class KeyboardTeleop(Node):
 		print(msg)
 
 	def print_speeds(self):
-		print('currently:\tlinear velocity {0}\tlinear target velocity {1}\t angular velocity {2} '.format(
+		print('\rcurrently:\tlinear velocity {0}\tlinear target velocity {1}\t angular velocity {2} '.format(
 			self.fahrgeschwindigkeit,
 			self.sollgeschwindigkeit,
-			self.winkelgeschwindigkeit))
+			self.winkelgeschwindigkeit), end='', flush=True)
 
 	def timer_callback(self):
 		self.get_keyboard_inputs()

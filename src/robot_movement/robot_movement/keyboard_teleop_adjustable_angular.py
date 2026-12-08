@@ -37,11 +37,11 @@ class KeyboardTeleop(Node):
 		print(msg)
 
 	def print_speeds(self):
-		print('currently:\tlinear velocity {0}\tlinear target velocity {1}\t angular velocity {2}\t angular target velocity {3} '.format(
+		print('\rcurrently:   linear velocity {0:7.3f}   linear target velocity {1:7.3f}   angular velocity {2:7.3f}   angular target velocity {3:7.3f}'.format(
 			self.fahrgeschwindigkeit,
 			self.sollgeschwindigkeit,
 			self.winkelgeschwindigkeit,
-			self.sollwinkelgeschwindigkeit))
+			self.sollwinkelgeschwindigkeit), end='', flush=True)
 
 	def timer_callback(self):
 		self.get_keyboard_inputs()
