@@ -2,6 +2,7 @@ import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import Twist
 import os, select, sys, termios, tty
+import signal
 
 class KeyboardTeleop(Node):
 	def __init__(self):
@@ -99,10 +100,19 @@ class KeyboardTeleop(Node):
 			self.winkelgeschwindigkeit = 0.0
 		self.print_speeds()
 
+	def stop_robot(self, sig, frame):
+		msg = Twist()
+		msg.linear.x = 0.0
+		msg.angular.z = 0.0
+		self.publisher_.publish(msg)
+		raise KeyboardInterrupt
+
+
 def main(args=None):
 	rclpy.init(args=args)
 	node = KeyboardTeleop()
 	old = termios.tcgetattr(node.fd)
+	signal.signal(signal.SIGINT, node.stop_robot)
 	try:
 		rclpy.spin(node)
 	except:
