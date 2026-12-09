@@ -30,6 +30,9 @@ class MapBuilder(Node):
         # Kartensize in kästchen
         self.declare_parameter('width', 400)
         self.declare_parameter('height', 400)
+        # Karten ursprung
+        self.declare_parameter('ursprung_x', 200)
+        self.declare_parameter('ursprung_y', 200)
         # max hinderniss abstand
         self.declare_parameter('max_range', 3.5)
         # lidar 3,2 cm hinter der Mitte
@@ -43,12 +46,14 @@ class MapBuilder(Node):
         self.res = param("resolution")
         self.width = param("width")
         self.height = param("height")
-        self.origin_x = param("origin_x")
-        self.origin_y = param("origin_y")
         self.max_range = param("max_range")
         self.lidar_x = param("lidar_x")
         self.rate = param("sende_intervall")
         self.map_path = param("map_path")
+        self.ursprung_x = param("ursprung_x")
+        self.ursprung_y = param("ursprung_y")
+        self.rxk = 0  # um roboter auf png einzuzeichnen
+        self.ryk = 0
 
         # so map array -1 unbekannt 0 frei 1-100 wie viel belegt
         # am einfachsten jeder frame wo was oben ist +1 cap bei 100
@@ -88,7 +93,11 @@ class MapBuilder(Node):
 
     def odom_callback(self, msg):
         p = msg.pose.pose.position
-        roll, pitch, yaw = quat2euler(msg.pose.pose.orientation)
+        x = msg.pose.pose.orientation.x
+        y = msg.pose.pose.orientation.y
+        z = msg.pose.pose.orientation.z
+        w = msg.pose.pose.orientation.w
+        roll, pitch, yaw = quat2euler([w, x, y, z])
         self.pose = (p.x, p.y, yaw)
 
     def scan_callback(self, msg):
@@ -176,11 +185,11 @@ class MapBuilder(Node):
         # also a maske wo nur alle über -1 nimmt
         # fancy indexing vu bechtolds unterricht :O
         # überal wo was gesehen wird +1
-        mask = self.map[hxk, hyk] > -1
-        self.map[hxk[mask], hyk[mask]] += 1
+        mask = self.map[hyk, hxk] > -1
+        self.map[hyk[mask], hxk[mask]] += 1
         # nommol a mask um -1 uf 1 zu setzen um 0 zu skippen
-        mask = self.map[hxk, hyk] == -1
-        self.map[hxk[mask], hyk[mask]] = 1
+        mask = self.map[hyk, hxk] == -1
+        self.map[hxk[mask], hxk[mask]] = 1
 
         # clipen auf bereich -1 .. 100 damit net über 100 gezaehlt wird
         self.map = np.clip(self.map, -1, 100)
@@ -189,13 +198,17 @@ class MapBuilder(Node):
         # also erstamol roboterposition nehmen als kästchen position
         rxk = int(rx/self.res)
         ryk = int(ry/self.res)
+        self.rxk = rxk
+        self.ryk = ryk
 
         # alle kästchen die uf na linie von roboter pose kästchen bis zu hindernis sind
         # uf null setzta
-        # gerade isch kx+d = dx/dy*x+d
+        # gerade isch kx+d = dy/dx*x+d
         # d = 0 und mir verschieben alles am schluss um rxk und ryk
-        dxk = hxk - rx
-        dyk = hyk - ry
+        dxk = hxk - rxk
+        dyk = hyk - ryk
+        # k aber k heißt schon kästchen
+        steigung = dyk/dxk
 
         # i hob jz a liste mit allen linearen funktionen
         # jz muss ma lineare funktion ablofa und alle bis x pos von hinderniss
@@ -220,23 +233,28 @@ class MapBuilder(Node):
         # und jo mi problem isch bliba kar koan plan wie i des ohne loop mach
         # aka i mach einf a loop rip an jeden schlechten laptop (vladi's laptop)
         # "doc/map/map_builder/images/YXindex_von_anzahl.png"
-        kintervall = hxk/anzahlk
+        kintervall = (hxk-rxk)/anzahlk
+        i = 0
         for anzahl in anzahlk:
             xi = np.arange(anzahl)
-            yi = np.zeros(xi.shape)
+            yi = np.zeros(xi.shape, dtype=np.int8)
             for knummer in range(anzahl):
-                yi[knummer] = (dxk/dyk)*(kintervall[anzahl]*knummer)
+                try:
+                    yi[knummer] = steigung[i]*(kintervall[i]*knummer)
+                except:
+                    pass
+            i += 1
 
             # jz vom ursprung zurück zum roboter schieben
-            xi += rxk
-            yi += ryk
+            xi += rxk + self.ursprung_x
+            yi += ryk + self.ursprung_y
 
             # jz die kästchen auf 0 setzen
             # und beten das das hindernis nicht auch auf 0 gesetzt wird
-            self.map[xi, yi] = 0
+            self.map[yi, xi] = 0
 
         # lastenheft verlangt das roboter kästchen belegt ist
-        self.map[rxk, ryk] = 100
+        self.map[ryk+self.ursprung_y, rxk+self.ursprung_x] = 100
 
         # WENN der thread irgenwas staut optimieren ALLES
         # ABER fassen diesen CODE NICHT AN
@@ -253,6 +271,7 @@ class MapBuilder(Node):
         UNERKUNDET = np.array([100, 100, 255], dtype=np.uint8)  # hellblau
         NICHTS = np.array([255, 255, 255], dtype=np.uint8)  # weiß
         ROBOTER = np.array([255, 0, 0], dtype=np.uint8)  # rot
+        WAND = np.array([100, 100, 100], dtype=np.uint8)  # rot
         # wände von 1-100 auf schwartz - grau (0 - 100) mappen
 
         # boolean masking um einzufärben
@@ -261,15 +280,18 @@ class MapBuilder(Node):
         mask = self.map == 0
         map_drawing[mask] = NICHTS
         mask = self.map > 0
+        map_drawing[mask] = WAND
         # eine map um wand skalierung anzupassen
         # float 32 erlaubt das skalieren anderst geht nd weil keine kommazahlen
-        wand_map = self.map.copy().astype(np.float64)
-        # von 1-100 auf 0- 100 scalieren
-        wand_map = (wand_map - 1) / 99 * 100
-        wand_map.astype(np.uint8)
-        map_drawing[mask] = np.array(
-            [wand_map[mask], wand_map[mask], wand_map[mask]], dtype=np.uint8)
 
+        # wand_map = self.map.copy().astype(np.float64)
+        # von 1-100 auf 0- 100 scalieren
+        # wand_map = (wand_map - 1) / 99 * 100
+        # wand_map.astype(np.uint8)
+        # map_drawing[mask] = np.array(
+        #    [wand_map[mask], wand_map[mask], wand_map[mask]], dtype=np.uint8)
+
+        map_drawing[self.ryk, self.rxk] = ROBOTER
         img = Image.fromarray(map_drawing)
         img.save(f"{self.map_path}_{datetime.datetime.now()}.png")
 
@@ -278,10 +300,8 @@ class MapBuilder(Node):
         # kp wie des geht hob vu tobis code geklaut
         self.get_keyboard_inputs()
 
-        msg = String()
-        msg.data = f'work in progress'
+        msg = OccupancyGrid()
         self.publisher_.publish(msg)
-        self.get_logger().info(f'Publishing: "{msg.data}"')
 
     def get_keyboard_inputs(self):
         # Zeichen sofort lesen, ohne Enter und ohne Echo
