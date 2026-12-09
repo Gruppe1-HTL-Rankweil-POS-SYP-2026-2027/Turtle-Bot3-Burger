@@ -14,7 +14,7 @@ from nav_msgs.msg import OccupancyGrid, Odometry
 from sensor_msgs.msg import LaserScan
 from std_srvs.srv import Trigger
 from transforms3d.euler import quat2euler
-from PIL import Image
+from PIL import Image, ImageDraw
 
 
 class MapBuilder(Node):
@@ -271,7 +271,7 @@ class MapBuilder(Node):
         UNERKUNDET = np.array([100, 100, 255], dtype=np.uint8)  # hellblau
         NICHTS = np.array([255, 255, 255], dtype=np.uint8)  # weiß
         ROBOTER = np.array([255, 0, 0], dtype=np.uint8)  # rot
-        WAND = np.array([100, 100, 100], dtype=np.uint8)  # rot
+        WAND = np.array([100, 100, 100], dtype=np.uint8)  # grau
         # wände von 1-100 auf schwartz - grau (0 - 100) mappen
 
         # boolean masking um einzufärben
@@ -291,8 +291,27 @@ class MapBuilder(Node):
         # map_drawing[mask] = np.array(
         #    [wand_map[mask], wand_map[mask], wand_map[mask]], dtype=np.uint8)
 
-        map_drawing[self.ryk, self.rxk] = ROBOTER
+        rxk_map = self.rxk+self.ursprung_x
+        ryk_map = self.ryk+self.ursprung_y
+
+        # ein pixel findet ma schlecht
+        # also kreis
+        # das wär 1 pixel fals ma brucht für später
+        # map_drawing[rxk_map, ryk_map] = ROBOTER
+        print(f"Robot x:{rxk_map} y: {ryk_map}")
         img = Image.fromarray(map_drawing)
+        draw = ImageDraw.Draw(img)
+
+        # kreis
+        # so groß wie in rl
+        # 10cm radius (20 cm durchmesser)
+        # in map skalierung mit * resolution
+        r = round(0.1/self.res)
+        print(r)
+        draw.ellipse(
+            (rxk_map-r, ryk_map-r, rxk_map+r, ryk_map+r),
+            fill=tuple(ROBOTER)
+        )
         img.save(f"{self.map_path}_{datetime.datetime.now()}.png")
 
     def timer_callback(self):
