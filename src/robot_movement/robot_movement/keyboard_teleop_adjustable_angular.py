@@ -76,7 +76,7 @@ class KeyboardTeleop(Node):
 				self.winkelgeschwindigkeit = -self.sollwinkelgeschwindigkeit
 		elif data == '\x1b[D':
 			# Pfeiltaste Links
-			if self.winkelgeschwindigkeit < 0:
+			if self.fahrgeschwindigkeit < 0:
 				self.winkelgeschwindigkeit = -self.sollwinkelgeschwindigkeit
 			else:
 				self.winkelgeschwindigkeit = self.sollwinkelgeschwindigkeit
