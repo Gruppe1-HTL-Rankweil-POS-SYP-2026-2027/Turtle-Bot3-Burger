@@ -4,7 +4,6 @@ from rclpy.node import Node
 import rclpy
 import numpy as np
 import math
-from rclpy.executors import ExternalShutdownException
 
 class LidarMonitor(Node):
     def __init__(self):
@@ -29,9 +28,9 @@ class LidarMonitor(Node):
         # nur die gültigen Zahlen behalten
         ranges, angles = ranges[valid], angles[valid]
 
-        # nur die Messungen in 30° vor dem Roboter
+        # nur die Messungen in 15° vor dem Roboter (7.5° nach links und 7.5° nach rechts)
         diff = np.abs((angles + math.pi) % (2 * math.pi) - math.pi)
-        ranges = ranges[diff <= math.radians(30)]
+        ranges = ranges[diff <= math.radians(7.5)]
 
         # wenn es keine Strecken gibt, wird abgebrochen
         if ranges.size == 0:
@@ -40,6 +39,8 @@ class LidarMonitor(Node):
         print('\033[H\033[J', end='')
         print(f'Vorne: {np.min(ranges):5.2f} m |' + '#' * int(np.min(ranges) / 3.0 * 30))
         print(f"Gefahren: {self.distance:5.2f} m")
+        # 5.2f heißt das es 5 Zeichen minimum gibt und davon sind 2 immer nach dem Komma
+        # wenn eine Zahl weniger als 5 Zeichen hat wird sie aufgefüllt mit leeren Zeichen
 
         
     def on_odom(self, msg):
@@ -60,7 +61,7 @@ def main(args=None):
     node = LidarMonitor()
     try:
         rclpy.spin(node)
-    except (KeyboardInterrupt, ExternalShutdownException):
+    except:
         pass
     finally:
         node.destroy_node()
