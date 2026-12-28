@@ -2,6 +2,7 @@ import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import Twist
 import os, select, sys, termios, tty
+import signal
 
 class KeyboardTeleop(Node):
 	def __init__(self):
@@ -9,13 +10,10 @@ class KeyboardTeleop(Node):
 		self.publisher_ = self.create_publisher(Twist, '/cmd_vel_key', 10)
 		self.timer = self.create_timer(0.1, self.timer_callback)
 		self.fd = sys.stdin.fileno()
-
 		self.sollgeschwindigkeit = 0.0
-		self.sollwinkelgeschwindigkeit = 0.0
 		self.fahrgeschwindigkeit = 0.0
 		self.winkelgeschwindigkeit = 0.0
 		self.sollgeschwindigkeit_steps = 0.22/10
-		self.sollwinkelgeschwindigkeit_steps = 2.84/10
 
 		msg = """
 		Control Your TurtleBot3!
@@ -26,7 +24,6 @@ class KeyboardTeleop(Node):
 		        DOWN
 
 		w/s : increase/decrease target linear velocity
-		a/d : increase/decrease target angular velocity
 
 		space key : force stop (angular and linear)
 
@@ -37,11 +34,10 @@ class KeyboardTeleop(Node):
 		print(msg)
 
 	def print_speeds(self):
-		print('\rcurrently:   linear velocity {0:7.3f}   linear target velocity {1:7.3f}   angular velocity {2:7.3f}   angular target velocity {3:7.3f}'.format(
+		print('\rcurrently:\tlinear velocity {0}\tlinear target velocity {1}\t angular velocity {2} '.format(
 			self.fahrgeschwindigkeit,
 			self.sollgeschwindigkeit,
-			self.winkelgeschwindigkeit,
-			self.sollwinkelgeschwindigkeit), end='', flush=True)
+			self.winkelgeschwindigkeit), end='', flush=True)
 
 	def timer_callback(self):
 		self.get_keyboard_inputs()
@@ -71,15 +67,15 @@ class KeyboardTeleop(Node):
 		if data == '\x1b[C':
 			# Pfeiltaste Rechts
 			if self.fahrgeschwindigkeit < 0:
-				self.winkelgeschwindigkeit = self.sollwinkelgeschwindigkeit
+				self.winkelgeschwindigkeit = 1.0
 			else:
-				self.winkelgeschwindigkeit = -self.sollwinkelgeschwindigkeit
+				self.winkelgeschwindigkeit = -1.0
 		elif data == '\x1b[D':
 			# Pfeiltaste Links
 			if self.fahrgeschwindigkeit < 0:
-				self.winkelgeschwindigkeit = -self.sollwinkelgeschwindigkeit
+				self.winkelgeschwindigkeit = -1.0
 			else:
-				self.winkelgeschwindigkeit = self.sollwinkelgeschwindigkeit
+				self.winkelgeschwindigkeit = 1.0
 
 		if data == 'w':
 			if self.sollgeschwindigkeit < 0.22:
@@ -95,22 +91,6 @@ class KeyboardTeleop(Node):
 					self.fahrgeschwindigkeit = self.sollgeschwindigkeit
 				elif self.fahrgeschwindigkeit < 0:
 					self.fahrgeschwindigkeit = -self.sollgeschwindigkeit
-
-		if data == 'd':
-			if self.sollwinkelgeschwindigkeit < 2.84:
-				self.sollwinkelgeschwindigkeit = round(self.sollwinkelgeschwindigkeit + self.sollwinkelgeschwindigkeit_steps, 3)
-				if self.winkelgeschwindigkeit > 0:
-					self.winkelgeschwindigkeit = self.sollwinkelgeschwindigkeit
-				elif self.winkelgeschwindigkeit  < 0:
-					self.winkelgeschwindigkeit = -self.sollwinkelgeschwindigkeit
-		elif data == 'a':
-			if self.sollwinkelgeschwindigkeit > 0:
-				self.sollwinkelgeschwindigkeit = round(self.sollwinkelgeschwindigkeit - self.sollwinkelgeschwindigkeit_steps, 3)
-				if self.winkelgeschwindigkeit > 0:
-					self.winkelgeschwindigkeit = self.sollwinkelgeschwindigkeit
-				elif self.winkelgeschwindigkeit < 0:
-					self.winkelgeschwindigkeit = -self.sollwinkelgeschwindigkeit
-
 		if data == 'q':
 			raise KeyboardInterrupt("q pressed")
 		if data == ' ':
@@ -120,10 +100,19 @@ class KeyboardTeleop(Node):
 			self.winkelgeschwindigkeit = 0.0
 		self.print_speeds()
 
+	def stop_robot(self, sig, frame):
+		msg = Twist()
+		msg.linear.x = 0.0
+		msg.angular.z = 0.0
+		self.publisher_.publish(msg)
+		raise KeyboardInterrupt
+
+
 def main(args=None):
 	rclpy.init(args=args)
 	node = KeyboardTeleop()
 	old = termios.tcgetattr(node.fd)
+	signal.signal(signal.SIGINT, node.stop_robot)
 	try:
 		rclpy.spin(node)
 	except:
