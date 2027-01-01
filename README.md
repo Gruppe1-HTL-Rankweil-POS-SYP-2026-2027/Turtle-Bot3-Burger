@@ -15,7 +15,13 @@ Important: execute as nomal user not root!
 
 ## Turtle-Bot3-Burger Movement
 
-Setup (Do once):
+Install required package (Do once):
+
+```
+sudo apt install xterm
+```
+
+Setup (Do once before every session):
 
 ```
 cd ~/Turtle-Bot3-Burger

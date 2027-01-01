@@ -55,9 +55,8 @@ class KeyboardTeleop(Node):
 		self.publisher_.publish(msg)
 
 	def get_keyboard_inputs(self):
-		tty.setcbreak(self.fd) # Zeichen sofort lesen, ohne Enter und ohne Echo
 		data = ''
-		if select.select([self.fd], [], [], 0.1)[0]:
+		if select.select([self.fd], [], [], 0.0)[0]:
 			data = os.read(self.fd, 32).decode(errors='ignore')
 		# vor zurueck
 		if data == '\x1b[A':
@@ -148,6 +147,7 @@ def main(args=None):
 	old = termios.tcgetattr(node.fd)
 	signal.signal(signal.SIGINT, node.stop_robot)
 	try:
+		tty.setcbreak(node.fd) # Zeichen sofort lesen, ohne Enter und ohne Echo
 		rclpy.spin(node)
 	except:
 		pass
